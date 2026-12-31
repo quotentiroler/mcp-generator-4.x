@@ -115,7 +115,7 @@ if _generative_ui_enabled:
     except ImportError:
         _generative_ui_provider = None
         import logging as _logging
-        _logging.getLogger(__name__).warning("GenerativeUI requires fastmcp[apps]>=3.2.4")
+        _logging.getLogger(__name__).warning("GenerativeUI requires the fastmcp[apps] extra")
 else:
     _generative_ui_provider = None
 """

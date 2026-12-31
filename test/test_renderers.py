@@ -1,8 +1,10 @@
 """Tests for mcp_generator.renderers — code generation output validation."""
 
+import tomllib
+
 import pytest
 
-from mcp_generator.fastmcp_target import resolve_target
+from mcp_generator.fastmcp_target import SUPPORTED_TARGETS, resolve_target
 from mcp_generator.models import ApiMetadata, OAuthConfig, OAuthFlowConfig, SecurityConfig
 from mcp_generator.renderers import (
     generate_tool_for_method,
@@ -22,7 +24,18 @@ class TestRenderPyprojectTemplate:
         content = render_pyproject_template(
             api_metadata, security_config_none, "test_api", total_tools=5
         )
-        assert "fastmcp>=4.0.2,<5.0.0" in content
+        assert f'"{resolve_target().dependency_pin()}"' in content
+
+    @pytest.mark.parametrize("major", SUPPORTED_TARGETS)
+    def test_declares_every_target_pin(
+        self, api_metadata: ApiMetadata, security_config_none: SecurityConfig, major: int
+    ) -> None:
+        target = resolve_target(major)
+        content = render_pyproject_template(
+            api_metadata, security_config_none, "test_api", total_tools=5, target=target
+        )
+        dependencies = tomllib.loads(content)["project"]["dependencies"]
+        assert {target.dependency_pin(), target.sdk_pin, target.pydantic_pin} <= set(dependencies)
 
     def test_does_not_contain_fastmcp_2x_dep(
         self, api_metadata: ApiMetadata, security_config_none: SecurityConfig
@@ -74,7 +87,7 @@ class TestRenderPyprojectTemplate:
         content = render_pyproject_template(
             api_metadata, security_config_none, "test_api", total_tools=1, enable_apps=True
         )
-        assert "fastmcp[apps]>=4.0.2,<5.0.0" in content
+        assert f'"{resolve_target().dependency_pin(enable_apps=True)}"' in content
 
     def test_apps_dep_not_present_when_disabled(
         self, api_metadata: ApiMetadata, security_config_none: SecurityConfig

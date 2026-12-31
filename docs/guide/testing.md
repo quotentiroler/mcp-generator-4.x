@@ -16,8 +16,8 @@ python test/run_tests.py --test test_behavioral_generated.py
 
 The runner starts `generated_mcp/<title>_mcp_generated.py --transport http` with `uv run`,
 waits for it on port 8000, runs pytest and stops the server. It needs
-[uv](https://docs.astral.sh/uv/) plus `pytest` and `httpx` in the current environment. Set
-`MCP_SERVER_PORT` to use another port, or `MCP_SERVER_URL` when the tests should call a
+[uv](https://docs.astral.sh/uv/) plus `pytest`, `pytest-asyncio` and `httpx` in the current
+environment. Set `MCP_SERVER_PORT` to use another port, or `MCP_SERVER_URL` when the tests should call a
 server you started yourself.
 
 `test_behavioral_generated.py` holds edge-case tests that are expected to fail until you adapt
