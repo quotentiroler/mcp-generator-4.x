@@ -5,6 +5,28 @@
 - 🔧 Chores & Improvements: Internal maintenance and updates
 
 
+
+### 🐛 Bug Fixes
+
+- fix(generator): read the spec a run actually uses, and fix runtime bugs found while verifying the docs
+
+### 📚 Documentation
+
+- update CHANGELOG.md for PR #127 [automated]
+- update CHANGELOG.md for PR #125 [automated]
+- rewrite README and docs against the current code
+
+### 🔧 Maintenance
+
+- remove Copilot instruction file
+
+### 📦 Other Changes
+
+- fix(deps): raise FastMCP and MCP SDK floors past published advisories
+- fix(generator): run generated async tests outside this repository
+- refactor(cli): expose parser builders and render CLI help into the docs
+
+
 ## [4.0.3b1] - 2026-11-12
 
 - ✨ Features
