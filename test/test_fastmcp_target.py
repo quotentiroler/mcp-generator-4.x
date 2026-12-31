@@ -2,10 +2,11 @@
 
 The behavioural tests here are regression guards for the FastMCP 4 migration:
 every construct asserted absent from a target=4 render is one that was verified
-to break against the real ``fastmcp==4.0.2`` package.
+to break against the real FastMCP 4 package.
 """
 
 import pytest
+from packaging.requirements import Requirement
 
 from mcp_generator.config import CLIENT_REQUIRED_MCP_METHODS
 from mcp_generator.fastmcp_target import SUPPORTED_TARGETS, resolve_target
@@ -27,14 +28,37 @@ class TestTargetResolution:
 
 
 class TestDependencyPins:
-    def test_v3_pin_excludes_v4(self):
-        assert resolve_target(3).dependency_pin() == "fastmcp>=3.2.4,<4.0.0"
+    @pytest.mark.parametrize("major", SUPPORTED_TARGETS)
+    def test_fastmcp_pin_stays_within_its_major(self, major):
+        specifier = Requirement(resolve_target(major).dependency_pin()).specifier
+        assert specifier.contains(f"{major}.999.0")
+        assert not specifier.contains(f"{major - 1}.999.0")
+        assert not specifier.contains(f"{major + 1}.0.0")
+        assert not resolve_target(major).is_prerelease
 
-    def test_v4_pin_is_a_stable_range(self):
-        # 4.0.0 went GA 2026-08-31; 4.0.2 is the floor we verified against.
-        target = resolve_target(4)
-        assert target.dependency_pin() == "fastmcp>=4.0.2,<5.0.0"
-        assert not target.is_prerelease
+    @pytest.mark.parametrize(
+        ("major", "last_affected", "first_fixed"),
+        [(3, "3.4.9", "3.4.10"), (4, "4.1.1", "4.1.2")],
+    )
+    def test_fastmcp_pin_excludes_versions_with_advisories(self, major, last_affected, first_fixed):
+        # GHSA-7xgj-8392-5q4r, GHSA-vqqp-x5qm-5qp4
+        specifier = Requirement(resolve_target(major).dependency_pin()).specifier
+        assert not specifier.contains(last_affected)
+        assert specifier.contains(first_fixed)
+
+    @pytest.mark.parametrize(
+        ("major", "last_affected", "first_fixed", "next_major"),
+        [(3, "1.29.999", "1.30.0", "2.0.0"), (4, "2.1.999", "2.2.0", "3.0.0")],
+    )
+    def test_sdk_pin_excludes_versions_with_advisories(
+        self, major, last_affected, first_fixed, next_major
+    ):
+        # GHSA-qx49-fqc8-xw99 and related; fastmcp 3.x alone still admits mcp 1.24.
+        requirement = Requirement(resolve_target(major).sdk_pin)
+        assert requirement.name == "mcp"
+        assert not requirement.specifier.contains(last_affected)
+        assert requirement.specifier.contains(first_fixed)
+        assert not requirement.specifier.contains(next_major)
 
     def test_apps_extra_applies_to_both(self):
         assert resolve_target(3).dependency_pin(enable_apps=True).startswith("fastmcp[apps]")

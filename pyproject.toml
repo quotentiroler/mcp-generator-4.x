@@ -62,12 +62,13 @@ allow-direct-references = true
 
 [dependency-groups]
 dev = [
+    "packaging>=24.0",
     "pytest>=8.3.4",
     "pytest-asyncio>=0.24.0",
     "pytest-cov>=6.0.0",
     "ruff>=0.8.4",
     "mypy>=1.13.0",
-    "fastmcp>=4.0.2",  # For testing generated servers against the FastMCP 4 line
+    "fastmcp>=4.1.2",  # For testing generated servers against the FastMCP 4 line
     "cryptography>=43.0.0",  # For testing storage encryption
 ]
 docs = [
