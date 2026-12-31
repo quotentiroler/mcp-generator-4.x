@@ -107,7 +107,8 @@ kept in `mcp_generator/fastmcp_target.py`.
 
 | | Target 4 (default) | Target 3 |
 |---|---|---|
-| `fastmcp` requirement | `>=4.0.2,<5.0.0` | `>=3.2.4,<4.0.0` |
+| `fastmcp` requirement | `>=4.1.2,<5.0.0` | `>=3.4.10,<4.0.0` |
+| `mcp` requirement | `>=2.2.0,<3.0.0` | `>=1.30.0,<2.0.0` |
 | `pydantic` requirement | `>=2.12,<3.0.0` | `>=2.10.3,<3.0.0` |
 | Missing required parameters | Returned to the caller | `ctx.elicit()` |
 | API error recovery | Error raised as is | `ctx.sample()` hint |

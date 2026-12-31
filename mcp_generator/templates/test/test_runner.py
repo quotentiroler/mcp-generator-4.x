@@ -362,13 +362,13 @@ def main():
     try:
         import importlib.util
 
-        for _dep in ("pytest", "httpx"):
+        for _dep in ("pytest", "pytest_asyncio", "httpx"):
             if importlib.util.find_spec(_dep) is None:
                 raise ImportError(name=_dep)
     except ImportError as e:
         print(f"❌ Missing required dependency: {{e.name}}")
         print("\\nInstall test dependencies:")
-        print("   pip install pytest httpx")
+        print("   pip install pytest pytest-asyncio httpx")
         return 1
 
     return run_tests(test_filter=args.test)

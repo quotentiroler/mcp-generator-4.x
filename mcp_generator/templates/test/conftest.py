@@ -26,6 +26,11 @@ import pytest
 DEFAULT_MCP_SERVER_URL = "{DEFAULT_GENERATED_MCP_URL}"
 
 
+def pytest_configure(config: pytest.Config) -> None:
+    """Run async tests and fixtures without project-level pytest settings."""
+    config.option.asyncio_mode = "auto"
+
+
 def mcp_url() -> str:
     """The MCP endpoint under test."""
     return os.getenv("MCP_SERVER_URL", DEFAULT_MCP_SERVER_URL)

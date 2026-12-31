@@ -1,6 +1,8 @@
 """Tests for generated template code — FastMCP compliance."""
 
 import re
+import subprocess
+import sys
 
 import pytest
 
@@ -8,6 +10,7 @@ from mcp_generator.models import OAuthConfig, OAuthFlowConfig, SecurityConfig
 from mcp_generator.templates.authentication import generate_authentication_middleware
 from mcp_generator.templates.event_store import generate_event_store
 from mcp_generator.templates.oauth_provider import generate_oauth_provider
+from mcp_generator.templates.test.conftest import generate_test_conftest
 
 # ---------------------------------------------------------------------------
 # Authentication template
@@ -672,3 +675,26 @@ class TestToolCallTemplate:
         """SSE parser should skip server notifications and return the result."""
         assert "multi-line SSE data fields" in tool_call_code
         assert '"method" in msg and "id" not in msg' in tool_call_code
+
+
+class TestConftestTemplate:
+    def test_async_suite_runs_without_project_pytest_settings(self, api_metadata, tmp_path):
+        (tmp_path / "conftest.py").write_text(
+            generate_test_conftest(api_metadata), encoding="utf-8"
+        )
+        (tmp_path / "test_async.py").write_text(
+            "import pytest\n\n\n"
+            "@pytest.fixture\nasync def value():\n    return 1\n\n\n"
+            "async def test_async(value):\n    assert value == 1\n\n\n"
+            "def test_sync(value):\n    assert value == 1\n",
+            encoding="utf-8",
+        )
+        result = subprocess.run(
+            [sys.executable, "-m", "pytest", "-q", "--rootdir", str(tmp_path), "."],
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        assert result.returncode == 0, result.stdout
+        assert "2 passed" in result.stdout

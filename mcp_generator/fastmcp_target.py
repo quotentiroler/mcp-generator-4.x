@@ -3,7 +3,7 @@ FastMCP target-version matrix.
 
 Every fact that differs between the FastMCP majors this generator emits for,
 so renderers and templates hold no version-specific strings. The 4.x column is
-verified against the released fastmcp==4.0.2 package, not its upgrade guide:
+verified against the released fastmcp 4.1.2 and 4.2.12, not its upgrade guide:
 the transform, auth-provider and event-store paths we emit resolve unchanged,
 and fastmcp.experimental.transforms.code_mode survives.
 """
@@ -21,6 +21,7 @@ class FastMCPTarget:
 
     major: int
     base_pin: str
+    sdk_pin: str
     pydantic_pin: str
     http_client_module: str
     mcp_error_import: str
@@ -56,7 +57,9 @@ class FastMCPTarget:
 TARGETS: dict[int, FastMCPTarget] = {
     3: FastMCPTarget(
         major=3,
-        base_pin=">=3.2.4,<4.0.0",
+        base_pin=">=3.4.10,<4.0.0",
+        # fastmcp 3.x still admits SDK releases with open advisories.
+        sdk_pin="mcp>=1.30.0,<2.0.0",
         pydantic_pin="pydantic>=2.10.3,<3.0.0",
         http_client_module="httpx",
         mcp_error_import="from mcp import McpError",
@@ -67,7 +70,8 @@ TARGETS: dict[int, FastMCPTarget] = {
     ),
     4: FastMCPTarget(
         major=4,
-        base_pin=">=4.0.2,<5.0.0",
+        base_pin=">=4.1.2,<5.0.0",
+        sdk_pin="mcp>=2.2.0,<3.0.0",
         # SDK v2 floors pydantic at 2.12; below it resolution fails outright.
         pydantic_pin="pydantic>=2.12,<3.0.0",
         http_client_module="httpx2",
