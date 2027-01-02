@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.0.5b2] - 2027-01-02
+
+- 🔧 Chores & Improvements: Internal maintenance and updates
+
+
 ## [4.0.4b2] - 2026-12-31
 
 - 🔧 Chores & Improvements: Internal maintenance and updates
